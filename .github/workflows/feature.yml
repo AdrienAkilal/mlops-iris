@@ -1,0 +1,39 @@
+name: CI – Feature Branch (train only)
+
+on:
+  push:
+    branches:
+      - "feature/**"
+
+jobs:
+  train:
+    name: Install & Train
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Train model
+        run: python model/train.py
+
+      - name: Display metrics
+        run: cat model/metrics.json
+
+      - name: Upload model artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: trained-model
+          path: |
+            model/model.pkl
+            model/metrics.json
+          retention-days: 7
